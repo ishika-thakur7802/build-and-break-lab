@@ -3,6 +3,8 @@ const database = ["India", "Japan", "Indonesia"];
 //initialise the cache
 let cache = [...database];
 
+let successCount = 0;
+let failureCount = 0;
 
 function updateCacheState() {
     document.getElementById("cacheState").textContent =
@@ -11,20 +13,39 @@ function updateCacheState() {
 
 updateCacheState();
 
-function readCache() {
+function readCache(countRequest = true) {
     const dropdown =
         document.getElementById("countryDropdown");
 
     dropdown.replaceChildren();
 
-    cache.forEach(country => {
-        const option = document.createElement("option");
+    if (cache.length === 0) {
+        dropdown.disabled = true;
 
-        option.value = country;
-        option.textContent = country;
+        if (countRequest) {
+            failureCount++;
+            log("READER: Empty cache encountered.");
+        }
 
-        dropdown.appendChild(option);
-    });
+    } else {
+        dropdown.disabled = false;
+
+        cache.forEach(country => {
+            const option = document.createElement("option");
+
+            option.value = country;
+            option.textContent = country;
+
+            dropdown.appendChild(option);
+        });
+
+        if (countRequest) {
+            successCount++;
+            log(`READER: Received ${cache.length} options.`);
+        }
+    }
+
+    updateStats();
 }
 
 function refreshCacheBuggy() {
@@ -38,7 +59,7 @@ function refreshCacheBuggy() {
 
         log("WRITER: Cache repopulated.");
         updateCacheState();
-        readCache();
+        readCache(false);
 
     }, 2000);
 }
@@ -53,7 +74,7 @@ function refreshCacheFixed() {
 
         log("WRITER: New cache published.");
         updateCacheState();
-        readCache();
+        readCache(false);
 
     }, 2000);
 }
@@ -71,10 +92,10 @@ document.getElementById("refreshBtn")
     .addEventListener("click", refreshCache);
 
 document.getElementById("readBtn")
-    .addEventListener("click", readCache);
+    .addEventListener("click", () => readCache(true));
 
 updateCacheState();
-readCache();
+readCache(false);
 
 function log(message) {
     const time = new Date().toLocaleTimeString();
@@ -84,6 +105,14 @@ function log(message) {
     entry.textContent = `[${time}] ${message}`;
 
     document.getElementById("logs").prepend(entry);
+}
+
+function updateStats() {
+    document.getElementById("successCount").textContent =
+        successCount;
+
+    document.getElementById("failureCount").textContent =
+        failureCount;
 }
 
 ////this represents an incoming request that needs dropdown options from the cache
