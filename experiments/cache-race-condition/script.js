@@ -8,6 +8,8 @@ let failureCount = 0;
 
 let refreshing = false;
 
+let timers = [];
+
 function updateCacheState() {
     document.getElementById("cacheState").textContent =
         JSON.stringify(cache, null, 2);
@@ -56,19 +58,19 @@ function refreshCacheBuggy() {
     log("WRITER: Existing cache cleared.");
     updateCacheState();
 
-    setTimeout(() => {
+    timers.push(setTimeout(() => {
         cache.push(...database);
 
         log("WRITER: Cache repopulated.");
         finishRefresh();
 
-    }, 2000);
+    }, 2000));
 }
 
 function refreshCacheFixed() {
     log("WRITER: Preparing new cache.");
 
-    setTimeout(() => {
+    timers.push(setTimeout(() => {
         const temporaryCache = [...database];
 
         cache = temporaryCache;
@@ -76,7 +78,7 @@ function refreshCacheFixed() {
         log("WRITER: New cache published.");
         finishRefresh();
 
-    }, 2000);
+    }, 2000));
 }
 
 function refreshCache() {
@@ -95,9 +97,9 @@ function refreshCache() {
         refreshCacheFixed();
     }
 
-    setTimeout(() => {
+    timers.push(setTimeout(() => {
         readCache(true);
-    }, 1000);
+    }, 1000));
 }
 
 function finishRefresh() {
@@ -110,11 +112,35 @@ function finishRefresh() {
     readCache(false);
 }
 
+function resetExperiment() {
+    timers.forEach(timer => clearTimeout(timer));
+    timers = [];
+
+    cache = [...database];
+
+    successCount = 0;
+    failureCount = 0;
+    refreshing = false;
+
+    document.getElementById("logs").replaceChildren();
+
+    document.getElementById("refreshBtn").disabled = false;
+    document.getElementById("mode").disabled = false;
+
+    updateCacheState();
+    readCache(false);
+
+    log("Experiment reset.");
+}
+
 document.getElementById("refreshBtn")
     .addEventListener("click", refreshCache);
 
 document.getElementById("readBtn")
     .addEventListener("click", () => readCache(true));
+
+document.getElementById("resetBtn")
+    .addEventListener("click", resetExperiment);
 
 updateCacheState();
 readCache(false);
