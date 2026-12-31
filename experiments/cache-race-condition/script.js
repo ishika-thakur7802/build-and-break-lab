@@ -30,23 +30,31 @@ function readCache() {
 function refreshCacheBuggy() {
     cache.length = 0;
 
+    log("WRITER: Existing cache cleared.");
     updateCacheState();
 
     setTimeout(() => {
         cache.push(...database);
 
+        log("WRITER: Cache repopulated.");
         updateCacheState();
         readCache();
+
     }, 2000);
 }
+
 function refreshCacheFixed() {
+    log("WRITER: Preparing new cache.");
+
     setTimeout(() => {
         const temporaryCache = [...database];
 
         cache = temporaryCache;
 
+        log("WRITER: New cache published.");
         updateCacheState();
         readCache();
+
     }, 2000);
 }
 
@@ -67,6 +75,16 @@ document.getElementById("readBtn")
 
 updateCacheState();
 readCache();
+
+function log(message) {
+    const time = new Date().toLocaleTimeString();
+
+    const entry = document.createElement("div");
+
+    entry.textContent = `[${time}] ${message}`;
+
+    document.getElementById("logs").prepend(entry);
+}
 
 ////this represents an incoming request that needs dropdown options from the cache
 //function readCache() {
