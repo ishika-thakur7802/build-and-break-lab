@@ -6,6 +6,8 @@ let cache = [...database];
 let successCount = 0;
 let failureCount = 0;
 
+let refreshing = false;
+
 function updateCacheState() {
     document.getElementById("cacheState").textContent =
         JSON.stringify(cache, null, 2);
@@ -58,8 +60,7 @@ function refreshCacheBuggy() {
         cache.push(...database);
 
         log("WRITER: Cache repopulated.");
-        updateCacheState();
-        readCache(false);
+        finishRefresh();
 
     }, 2000);
 }
@@ -73,13 +74,19 @@ function refreshCacheFixed() {
         cache = temporaryCache;
 
         log("WRITER: New cache published.");
-        updateCacheState();
-        readCache(false);
+        finishRefresh();
 
     }, 2000);
 }
 
 function refreshCache() {
+    if (refreshing) return;
+
+    refreshing = true;
+
+    document.getElementById("refreshBtn").disabled = true;
+    document.getElementById("mode").disabled = true;
+
     const mode = document.getElementById("mode").value;
 
     if (mode === "buggy") {
@@ -87,7 +94,22 @@ function refreshCache() {
     } else {
         refreshCacheFixed();
     }
+
+    setTimeout(() => {
+        readCache(true);
+    }, 1000);
 }
+
+function finishRefresh() {
+    refreshing = false;
+
+    document.getElementById("refreshBtn").disabled = false;
+    document.getElementById("mode").disabled = false;
+
+    updateCacheState();
+    readCache(false);
+}
+
 document.getElementById("refreshBtn")
     .addEventListener("click", refreshCache);
 
