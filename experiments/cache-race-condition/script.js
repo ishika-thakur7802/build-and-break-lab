@@ -27,6 +27,25 @@ function readCache() {
     });
 }
 
+function refreshCacheBuggy() {
+    cache.length = 0;
+
+    updateCacheState();
+
+    setTimeout(() => {
+        cache.push(...database);
+
+        updateCacheState();
+        readCache();
+    }, 2000);
+}
+
+document.getElementById("refreshBtn")
+    .addEventListener("click", refreshCacheBuggy);
+
+document.getElementById("readBtn")
+    .addEventListener("click", readCache);
+
 updateCacheState();
 readCache();
 
