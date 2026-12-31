@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build & Break Lab | Ishika Thakur</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="index.html" class="logo">build<span>&</span>break.lab_</a>
+    <a href="#experiments" class="nav-link">Experiments</a>
+</nav>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="eyebrow">
+            <span class="status-dot"></span>
+            AN INDEPENDENT ENGINEERING LAB
+        </div>
+
+        <h1>Build it.<br>Break it.<br><span>Understand it.</span></h1>
+
+        <p class="hero-description">
+            An interactive collection of engineering problems,
+            unexpected bugs and technical experiments.
+            Because understanding why something breaks
+            is just as important as building it.
+        </p>
+
+        <a href="#experiments" class="primary-button">
+            Explore the lab &darr;
+        </a>
+
+        <p class="author">Designed and built by Ishika Thakur.</p>
+    </section>
+
+    <section id="experiments">
+        <div class="section-heading">
+            <h2>The experiments</h2>
+            <span>01 / ACTIVE</span>
+        </div>
+
+        <a class="experiment-card"
+           href="experiments/cache-race-condition/index.html">
+
+            <div class="card-top">
+                <span>EXP_001</span>
+                <span class="live-label">● LIVE</span>
+            </div>
+
+            <div class="experiment-visual">
+                <div class="visual-node">Reader</div>
+                <div class="visual-line">→</div>
+                <div class="visual-node broken">Cache [ ]</div>
+                <div class="visual-line">→</div>
+                <div class="visual-node broken">Empty UI</div>
+            </div>
+
+            <h3>The Disappearing Dropdown</h3>
+
+            <p>
+                Two overlapping operations. One shared cache.
+                Reproduce an intermittent UI failure and
+                discover how snapshot-based refreshes prevent it.
+            </p>
+
+            <div class="tags">
+                <span>Concurrency</span>
+                <span>Caching</span>
+                <span>Shared State</span>
+            </div>
+
+            <div class="card-footer">
+                Launch experiment <span>↗</span>
+            </div>
+        </a>
+
+        <div class="coming-soon">
+            <span>EXP_002</span>
+            <p>Another engineering problem is waiting to be broken.</p>
+            <small>Coming soon.</small>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <span>build&break.lab_</span>
+    <span>Curiosity-driven engineering · 2026</span>
+</footer>
+
+</body>
+</html>

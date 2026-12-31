@@ -1,47 +1,215 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>The Disappearing Dropdown</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Disappearing Dropdown | Build & Break Lab</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h1>The Disappearing Dropdown</h1>
-<p>Experiment 001 — Cache Race Condition</p>
+<nav class="navbar">
+    <a href="../../index.html" class="logo">build<span>&</span>break.lab_</a>
+    <a href="../../index.html" class="back-link">← Back to lab</a>
+</nav>
 
-<label for="mode">Cache implementation:</label>
+<main class="container">
 
-<select id="mode">
-    <option value="buggy">Buggy implementation</option>
-    <option value="fixed">Fixed implementation</option>
-</select>
+    <header class="experiment-header">
+        <div class="eyebrow">EXPERIMENT 001 / CONCURRENCY</div>
 
-<h2>Live Dropdown</h2>
+        <h1>The Disappearing <span>Dropdown.</span></h1>
 
-<select id="countryDropdown"></select>
+        <p>
+            Can a backend cache make a perfectly functional
+            dropdown disappear? Reproduce the problem,
+            inspect the shared state and experiment with the fix.
+        </p>
 
-<h2>Controls</h2>
+        <div class="tags">
+            <span>Shared State</span>
+            <span>Race Conditions</span>
+            <span>Cache Refresh</span>
+        </div>
+    </header>
 
-<button id="refreshBtn">Refresh Cache</button>
-<button id="readBtn">Simulate Request</button>
-<button id="resetBtn">Reset</button>
+    <section class="instructions">
+        <h3>How to break it</h3>
+        <p>
+            Select the buggy implementation and refresh the cache.
+            A simulated request will automatically access the cache
+            during the refresh. Watch the dropdown, counters and
+            event logs. Then switch to the fixed implementation
+            and repeat.
+        </p>
+    </section>
 
-<h2>Cache State</h2>
-<pre id="cacheState"></pre>
+    <section class="dashboard">
 
-<h2>Statistics</h2>
+        <div class="panel control-panel">
+            <div class="panel-header">
+                <span>01 / CONTROL PANEL</span>
+            </div>
 
-<p>Successful requests:
-    <span id="successCount">0</span>
-</p>
+            <label for="mode">Cache implementation</label>
 
-<p>Failed requests:
-    <span id="failureCount">0</span>
-</p>
+            <select id="mode">
+                <option value="buggy">Buggy — Clear and repopulate</option>
+                <option value="fixed">Fixed — Snapshot replacement</option>
+            </select>
 
-<h2>Event Logs</h2>
-<div id="logs"></div>
+            <div class="buttons">
+                <button id="refreshBtn">↻ Refresh Cache</button>
+                <button id="readBtn">Simulate Request</button>
+                <button id="resetBtn">Reset Experiment</button>
+            </div>
+
+            <div class="timing-info">
+                <div>
+                    <span>Simulated DB latency</span>
+                    <strong>2000 ms</strong>
+                </div>
+                <div>
+                    <span>Automatic read delay</span>
+                    <strong>1000 ms</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel dropdown-panel">
+            <div class="panel-header">
+                <span>02 / CLIENT VIEW</span>
+            </div>
+
+            <div class="browser-preview">
+                <div class="browser-bar">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <small>application / registration</small>
+                </div>
+
+                <div class="browser-content">
+                    <h3>Registration form</h3>
+
+                    <label for="countryDropdown">Country</label>
+
+                    <select id="countryDropdown"></select>
+
+                    <p>
+                        Dropdown options are retrieved from
+                        the shared in-memory cache.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel cache-panel">
+            <div class="panel-header">
+                <span>03 / SHARED CACHE</span>
+                <span class="panel-type">ARRAY</span>
+            </div>
+
+            <pre id="cacheState"></pre>
+        </div>
+
+        <div class="panel statistics-panel">
+            <div class="panel-header">
+                <span>04 / REQUEST METRICS</span>
+            </div>
+
+            <div class="metrics">
+                <div class="metric success">
+                    <span id="successCount">0</span>
+                    <small>Successful reads</small>
+                </div>
+
+                <div class="metric failure">
+                    <span id="failureCount">0</span>
+                    <small>Failed reads</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel logs-panel">
+            <div class="panel-header">
+                <span>05 / EVENT STREAM</span>
+                <span class="live">● LIVE</span>
+            </div>
+
+            <div id="logs"></div>
+        </div>
+
+    </section>
+
+    <section class="explanation">
+
+        <div class="eyebrow">UNDER THE HOOD</div>
+        <h2>Same data. Different refresh strategies.</h2>
+
+        <div class="comparison">
+
+            <article class="strategy buggy">
+                <h3>01. Clear and repopulate</h3>
+                <p>
+                    The existing cache is cleared before the new
+                    data becomes available. Readers can encounter
+                    an empty cache during this window.
+                </p>
+
+                <pre><code>cache.clear();
+
+// Simulated database latency
+
+cache.putAll(newData);</code></pre>
+
+                <div class="strategy-result">
+                    Risk: temporarily unavailable data
+                </div>
+            </article>
+
+            <article class="strategy fixed">
+                <h3>02. Snapshot replacement</h3>
+                <p>
+                    A separate cache is prepared while the old
+                    cache remains available. The reference is
+                    replaced only when the new data is ready.
+                </p>
+
+                <pre><code>Map newCache = loadData();
+
+// Publish completed snapshot
+
+cache = newCache;</code></pre>
+
+                <div class="strategy-result">
+                    Benefit: uninterrupted reads
+                </div>
+            </article>
+
+        </div>
+
+        <div class="technical-note">
+            <strong>A note on the simulation</strong>
+            <p>
+                This experiment uses JavaScript timers to model
+                overlapping reader and writer operations.
+                It does not execute actual Java threads or
+                connect to a real database. The Java-style
+                snippets are illustrative pseudocode, not
+                complete thread-safe Java implementations.
+            </p>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <span>build&break.lab_ / EXP_001</span>
+    <span>Built by Ishika Thakur</span>
+</footer>
 
 <script src="script.js"></script>
 </body>
