@@ -11,6 +11,24 @@ function updateCacheState() {
 
 updateCacheState();
 
+function readCache() {
+    const dropdown =
+        document.getElementById("countryDropdown");
+
+    dropdown.replaceChildren();
+
+    cache.forEach(country => {
+        const option = document.createElement("option");
+
+        option.value = country;
+        option.textContent = country;
+
+        dropdown.appendChild(option);
+    });
+}
+
+updateCacheState();
+readCache();
 
 ////this represents an incoming request that needs dropdown options from the cache
 //function readCache() {
