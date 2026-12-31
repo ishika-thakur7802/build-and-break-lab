@@ -39,9 +39,28 @@ function refreshCacheBuggy() {
         readCache();
     }, 2000);
 }
+function refreshCacheFixed() {
+    setTimeout(() => {
+        const temporaryCache = [...database];
 
+        cache = temporaryCache;
+
+        updateCacheState();
+        readCache();
+    }, 2000);
+}
+
+function refreshCache() {
+    const mode = document.getElementById("mode").value;
+
+    if (mode === "buggy") {
+        refreshCacheBuggy();
+    } else {
+        refreshCacheFixed();
+    }
+}
 document.getElementById("refreshBtn")
-    .addEventListener("click", refreshCacheBuggy);
+    .addEventListener("click", refreshCache);
 
 document.getElementById("readBtn")
     .addEventListener("click", readCache);
